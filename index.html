@@ -49,7 +49,9 @@ header{position:relative;text-align:center;padding-top:16px;overflow:hidden}
 @keyframes hop{0%,50%,100%{transform:none}22%{transform:translateY(-6px)}}
 @keyframes ring{from{transform:scale(.7);opacity:0}30%{opacity:.8}to{transform:scale(1.28);opacity:0}}
 .hint{min-height:40px;margin:-6px 0 0;padding:0 18px;border:1px solid transparent;border-radius:99px;background:none;color:var(--soft);font:600 16px/1.2 ID,Inter,system-ui,sans-serif;transition:color .3s,background .3s,border-color .3s}
-.hint.found{pointer-events:auto;cursor:pointer;color:#fff;background:rgba(130,165,230,.2);border-color:var(--mint)}
+/* Play Again waits until Research Ready! has landed */
+@keyframes later{from{visibility:hidden;opacity:0;transform:translateY(10px)}to{visibility:visible;opacity:1;transform:none}}
+.hint.found{animation:later .5s 2.6s cubic-bezier(.2,.9,.3,1) both;pointer-events:auto;cursor:pointer;color:#fff;background:rgba(130,165,230,.2);border-color:var(--mint)}
 h1{margin:4px 16px 12px;font-weight:600;font-size:31px;line-height:1.1;letter-spacing:-.008em;text-wrap:balance}
 h1 span{display:inline-block;animation:rise .8s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(.5s + var(--n)*.09s)}
 @keyframes rise{from{opacity:0;transform:translateY(34px)}}
