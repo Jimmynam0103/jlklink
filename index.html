@@ -780,6 +780,9 @@ function pack(){
 const spark=(c=>{const m=document.createElement('canvas'),h=m.getContext('2d');m.width=m.height=64;const f=h.createRadialGradient(32,32,0,32,32,32);f.addColorStop(0,`rgba(${c},1)`);f.addColorStop(.18,`rgba(${c},.55)`);f.addColorStop(.5,`rgba(${c},.14)`);f.addColorStop(1,`rgba(${c},0)`);h.fillStyle=f;h.fillRect(0,0,64,64);return m}),COOL=spark('140,195,255'),WARM=spark('255,196,120');
 const GRID=[];for(let o=0;o<180;o+=30)GRID.push(Array.from({length:49},(_,i)=>ball(i*7.5-180>90?180-(i*7.5-180):i*7.5-180<-90?-180-(i*7.5-180):i*7.5-180,Math.abs(i*7.5-180)>90?o+180:o)));for(const l of[-60,-30,0,30,60])GRID.push(Array.from({length:49},(_,i)=>ball(l,i*7.5)));
 const SHADE=['#1d3a72','#2f5da8','#4b86d6','#7db4f3','#b5d8ff','#f0f8ff'],BELT=[[1.27,.34,-.32,.00032],[1.42,.27,.42,-.00022]];
+// the unicorn of the logo, taken from the logo itself and drawn once with a soft glow
+const horse=(()=>{const c=document.createElement('canvas'),h=c.getContext('2d'),z=7,m=5;c.width=(38.6+m*2)*z;c.height=(22.8+m*2)*z;h.scale(z,z);h.translate(m-533.2,m-56.5);h.shadowBlur=3.2*z;
+  const d=[...document.querySelectorAll('.logo path')].slice(3);for(const pass of[1,0]){h.shadowColor=pass?'rgba(120,180,255,.9)':'transparent';for(const e of d){h.fillStyle=e.getAttribute('fill');h.fill(new Path2D(e.getAttribute('d')))}}return c})();
 function globe(p,a){
   if(calm)p=7200;if(a<=0)return;
   const R=size*.51,show=ease((p-900)/1300),lon=2.45-.8*Math.cos(p/3600),tip=.42,cl=Math.cos(lon),sl=Math.sin(lon),ct=Math.cos(tip),st=Math.sin(tip);
@@ -829,8 +832,8 @@ function globe(p,a){
   g.globalAlpha=a;g.strokeStyle='rgba(96,150,240,.34)';g.lineWidth=.9;g.beginPath();for(let i=0;i<line.length;i+=3)line[i+2]?g.lineTo(line[i],line[i+1]):g.moveTo(line[i],line[i+1]);g.stroke();
   tail.forEach((l,c)=>{g.globalAlpha=a*(.62-c*.115);g.strokeStyle='#a9cfff';g.lineWidth=1.7-c*.25;g.beginPath();for(let i=0;i<l.length;i+=2){g.moveTo(l[i][0],l[i][1]);g.lineTo(l[i+1][0],l[i+1][1])}g.stroke()});
   // the one place where everything arrives, with a beam of light
-  const h=at(HUB),on=calm?1:ease((p-2400)/500);if(h[2]>0&&on>0){
-    const top3=at(HUB.map(v=>v*(1+.42*on))),beam=.8+.2*Math.sin(p/260);f=g.createLinearGradient(h[0],h[1],top3[0],top3[1]);f.addColorStop(0,'rgba(255,214,150,.95)');f.addColorStop(1,'rgba(255,196,120,0)');g.strokeStyle=f;
+  const h=at(HUB),on=calm?1:ease((p-2400)/500),uy=cy-R*.6+(calm?0:Math.sin(p/620)*R*.016);if(h[2]>0&&on>0){
+    const top3=[h[0],h[1]-(h[1]-uy)*on],beam=.8+.2*Math.sin(p/260);f=g.createLinearGradient(h[0],h[1],top3[0],top3[1]);f.addColorStop(0,'rgba(255,214,150,.95)');f.addColorStop(1,'rgba(255,196,120,0)');g.strokeStyle=f;
     for(const[w,o]of[[R*.055,.28],[R*.02,.9]]){g.globalAlpha=a*on*o*beam;g.lineWidth=w;g.beginPath();g.moveTo(h[0],h[1]);g.lineTo(top3[0],top3[1]);g.stroke()}
     glow(WARM,h[0],h[1],R*(.17+.05*clamp(p/6000)),on*.8);glow(WARM,h[0],h[1],R*.07,on);
     for(let i=0;i<3;i++){const u=(p/2100+i/3)%1;g.globalAlpha=a*on*(1-u)*.75;g.strokeStyle='#ffd9a0';g.lineWidth=1.3;g.beginPath();g.ellipse(h[0],h[1],R*(.03+.22*u),R*(.03+.22*u)*Math.max(.35,h[2]),0,0,TURN);g.stroke()}
@@ -839,6 +842,11 @@ function globe(p,a){
   // a soft shade keeps the pale words readable
   const d=calm?1:ease((p-2700)/500);if(d>0){g.globalAlpha=a*d;g.setTransform(...(m=>[m.a,0,0,m.d*.42,0,m.d*cy*.58])(g.getTransform()));f=g.createRadialGradient(cx,cy,0,cx,cy,R*1.15);f.addColorStop(0,'rgba(6,14,34,.62)');f.addColorStop(.6,'rgba(6,14,34,.42)');f.addColorStop(1,'rgba(6,14,34,0)');disc(R*1.15,f)}
   g.restore();
+  // the unicorn rises on the beam above that place and stays over it while the globe turns
+  const u=calm?1:clamp((p-2550)/650);if(u>0&&h[2]>0){const s=1-(1-u)**3,w=R*.72*(.55+.45*s),q=w*horse.height/horse.width,y=uy-q*.36+(1-s)*(h[1]-uy);
+    g.save();g.globalAlpha=a*s*.62;g.translate(h[0],y);g.scale(1,.62);f=g.createRadialGradient(0,0,0,0,0,w*.62);f.addColorStop(0,'rgba(5,14,36,1)');f.addColorStop(.55,'rgba(5,14,36,.72)');f.addColorStop(1,'rgba(5,14,36,0)');g.fillStyle=f;g.beginPath();g.arc(0,0,w*.62,0,TURN);g.fill();g.restore();
+    g.globalAlpha=a*s;g.imageSmoothingQuality='high';g.drawImage(horse,h[0]-w/2,y-q/2,w,q);
+    if(u<1){g.globalCompositeOperation='lighter';glow(COOL,h[0],y,w*.6,(1-u)*.9);g.globalCompositeOperation='source-over'}g.globalAlpha=1}
   // the finished dataset breaks up into its data
   if(!calm&&p<700){const m=1+.12*ease(p/700),w=W*m,h=(size+44)*m;g.globalAlpha=(1-ease(p/650))*(1-ease(gone()*2.5));g.drawImage(snap,cx-w/2,cy-h/2,w,h);g.globalAlpha=1}
 }
