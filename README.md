@@ -20,9 +20,13 @@ All links for JLK, on one mobile page. Visitors at the International Stroke Conf
 | Visit our Website | [jlkgroup.com](https://www.jlkgroup.com/en/) |
 | Footer | LinkedIn, YouTube, email, US phone number, and office addresses |
 
-The brain images in the illustration are computer drawings with illustrative arteries and made-up lesions, which take turns: ischemic stroke (MCA, ACA, PCA, PICA) and hemorrhage (intracerebral, intraventricular, subarachnoid, subdural, epidural). They are not diagnostic output.
+The brain images in the illustration are computer drawings with illustrative arteries and made-up lesions, which take turns: large vessel occlusion (MCA), ischemic stroke (MCA, ACA, PCA, PICA) and hemorrhage (intracerebral, intraventricular, subarachnoid, subdural, epidural). They are not diagnostic output.
 
-The 3D brain shape is derived from the MNI ICBM152 average brain atlas. Copyright (C) 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. The full notice is in `index.html`; keep it there.
+The algorithm shown with each finding is set in `ALGO` in `index.html`: JLK-LVO for large vessel occlusion, JLK-PWI for other ischemic strokes, JLK-SDH for subdural hemorrhage and JLK-ICH for all other hemorrhages.
+
+The 3D brain surface comes from the openly licensed sample brain of the pycortex project, not from a JLK patient. Its license is in `THIRD_PARTY_LICENSES.txt`; keep that file.
+
+The layout of the brain and arteries is aligned to the MNI ICBM152 average brain atlas. Copyright (C) 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. The full notice is in `index.html`; keep it there.
 
 ## Files
 
