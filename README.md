@@ -11,7 +11,7 @@ All links for JLK, on one mobile page. Visitors at the International Stroke Conf
 | Section | What it does |
 | --- | --- |
 | Upcoming Event bar | Opens the [official ISC 2027 floor plan](https://isc2027.mapyourshow.com/8_0/exhview/index.cfm?selectedBooth=407) in a new tab, with the JLK booth pinned |
-| Tap Me! | Short interactive illustration: scan, turn the image file into data and upload it to AISCAN, de-identify, build a 3D brain, turn it by finger to find the lesion (or tap Use JLK), add to a research dataset. Research Ready! opens the [CRCS-K paper](https://doi.org/10.1161/JAHA.126.050940) |
+| Tap Me! | Short interactive illustration: scan, turn the image file into data and upload it to AISCAN, de-identify, build a 3D brain, turn it by finger to find the lesion (or tap Use JLK), add to a research dataset. After Research Ready!, data from many places comes together as a globe with Fully Scalable! and a link to the [CRCS-K paper](https://doi.org/10.1161/JAHA.126.050940). The places on the globe are illustrative, not JLK sites. Land shapes: Natural Earth, public domain |
 | AISCAN | [AISCAN paper](https://doi.org/10.1161/JAHA.126.050940) and demo request. Research purpose only |
 | STROGENT, FASTRO | Short description and a link to each product page |
 | Request a Live Demo, Contact JLK | [JLK contact page](https://www.jlkgroup.com/en/contact/) |
