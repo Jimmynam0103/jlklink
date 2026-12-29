@@ -581,7 +581,7 @@ function turned(b,w,tip,step,put){
     put(i,(x*c-y*s)*k,-(z*CT+Y*ST)*k,clamp((f-.03)/.16),clamp((1-l)*9,0,8)|0,(.35+.95*d)*(.55+.45*Math.max(0,f))*.0055*k);
   }
 }
-let B=null,D=null,yaw=0,tilt=TILT,grow=0,live=F2,born=0,act=0,rest=0,push=0,grab=null,held=false,hx,hy,x,y,vx,vy,rs,late,ang,far,vis,tone,rad,guess=0,misses=0,stale=false,L3=[0,0,0,1],box=[0,0,0,0],tiles=[];
+let B=null,D=null,yaw=0,tilt=TILT,grow=0,live=F2,born=0,act=0,rest=0,push=0,grab=null,held=false,hx,hy,x,y,vx,vy,rs,late,vis,tone,rad,guess=0,misses=0,stale=false,L3=[0,0,0,1],box=[0,0,0,0],tiles=[];
 let W=0,H=0,top=0,size=0,cx=0,cy=0,clock=0,last=0,from=0,ph=0,seen=true,raf=0,tap=null,mine=false,ping=null,turn,dist;
 const RAD=66,SAY=['Scanning The Brain','Uploading To AISCAN','Removing Patient Info','Building The 3D Brain','','Building Your AI Reports','Play Again'],LONG=[4000,3200,3300,1e12,3400,3200,1e12];
 const TAGS=[['Name','Sample Patient'],['Patient ID','000-0000'],['Birth Date','1960-01-01'],['Hospital','Sample Center']];
@@ -603,9 +603,9 @@ function phase(k){
 let queue=[];
 function oneTile(){if(tiles.length===4)tiles.push(null);tiles.push(thumb(queue.pop()))}
 function fresh(k){
-  const m=Math.random()<.5?-1:1;B=brain(m,next());past=B.id;D=flat(m);stale=false;grow=0;live=F2;yaw=0;tilt=TURN/4;[hx,hy,x,y,vx,vy,rs,late,ang,far,turn,dist,vis,tone,rad]=Array.from({length:15},()=>new Float32Array(N));
+  const m=Math.random()<.5?-1:1;B=brain(m,next());past=B.id;D=flat(m);stale=false;grow=0;live=F2;yaw=0;tilt=TURN/4;[hx,hy,x,y,vx,vy,rs,late,turn,dist,vis,tone,rad]=Array.from({length:13},()=>new Float32Array(N));
   tap=null;mine=false;ping=null;guess=0;misses=0;pose(0);
-  for(let i=0;i<N;i++){x[i]=hx[i];y[i]=hy[i];late[i]=150+(1-(hy[i]-top)/size)*900+Math.random()*350;ang[i]=Math.random()*6.283;far[i]=rnd(.86,1.12);if(k<0)rs[i]=1}
+  for(let i=0;i<N;i++){x[i]=hx[i];y[i]=hy[i];late[i]=150+(1-(hy[i]-top)/size)*900+Math.random()*350;if(k<0)rs[i]=1}
   digits();phase(k);
 }
 // turn the brain to the current angle. Dots keep any push they were given, so they are carried along by the same step
@@ -629,8 +629,8 @@ function pose(carry){
     hx[i]=X;hy[i]=Y;vis[i]=v;tone[i]=t;rad[i]=r;
   });
 }
-// once the solid brain is up, the dots rest until the page scrolls and they fly apart
-const gone=()=>clamp((scrollY-70)/(H*.6)),hidden=()=>SOLID.ok&&ph>=3&&grow===1&&gone()<=0&&(ph!==3||clock-born>2000);
+// once the solid brain is up, the dots rest
+const hidden=()=>SOLID.ok&&ph>=3&&grow===1&&(ph!==3||clock-born>2000);
 // the slice becomes the brain seen from above, then the brain tips forward and the visitor can turn it
 const READY=2700;
 function rotate(dt){
@@ -753,8 +753,8 @@ function stage(a,z){
   if(a>0){const w=z+'px';if(l.style.width!==w)l.style.width=l.style.height=w;const at=`translate(${cx-z/2}px,${cv.offsetTop+cy-z/2}px)`;if(l.style.transform!==at)l.style.transform=at}
   if(a!==shown){shown=a;l.style.opacity=a}
 }
-function solid(p,away){
-  const q=clock-born,fade=1-clamp(away*2.5),a=(ph===3?ease((q-1250)/500):1)*fade;if(a<=0)return stage(0);
+function solid(p){
+  const q=clock-born,a=ph===3?ease((q-1250)/500):1;if(a<=0)return stage(0);
   let sick=0,grown=1,s=1,glass=.88*(ph===3?ease((q-1900)/800):1);
   if(ph===3&&guess)sick=Math.sin(clamp((clock-guess-350)/GLIMPSE)*Math.PI)**.8*Math.min(.75,.36+misses*.09)*(B.kind==='i'?1.3:1);
   if(ph===4){const k=clamp((p-(mine?0:650))/700);sick=k<=0?0:Math.min(1,.5+k);grown=calm||WIDE[B.kind]?1:.6+.4*ease(k);glass=.88+.12*ease(p/600)}
@@ -863,7 +863,7 @@ function globe(p,a){
     g.globalAlpha=a*s;g.imageSmoothingQuality='high';g.drawImage(horse,h[0]-w/2,y-q/2,w,q);
     if(u<1){g.globalCompositeOperation='lighter';glow(COOL,h[0],y,w*.6,(1-u)*.9);g.globalCompositeOperation='source-over'}g.globalAlpha=1}
   // the finished dataset breaks up into its data
-  if(!calm&&p<700){const m=1+.12*ease(p/700),w=W*m,h=(size+44)*m;g.globalAlpha=(1-ease(p/650))*(1-ease(gone()*2.5));g.drawImage(snap,cx-w/2,cy-h/2,w,h);g.globalAlpha=1}
+  if(!calm&&p<700){const m=1+.12*ease(p/700),w=W*m,h=(size+44)*m;g.globalAlpha=1-ease(p/650);g.drawImage(snap,cx-w/2,cy-h/2,w,h);g.globalAlpha=1}
 }
 // The report: the patient's timeline with every scan sorted by sequence. Made-up times, no dates, because the scans were de-identified
 const CHIP={NCCT:['#15355a','#5cb0ff'],CTA:['#3d2759','#c79aff'],CTP:['#25492f','#93e693'],B0:['#11424e','#45d6ec'],B1000:['#11424e','#45d6ec'],ADC:['#11424e','#45d6ec'],IncMRA:['#50203f','#ff6cb7'],FLAIR:['#4f3410','#ffa838'],GRE:['#48462c','#ece194'],PWI:['#26491b','#82e852'],T1:['#40364c','#dcc8f1'],T2:['#4d2554','#ea95f5']},CARD=148,GAP=22,HEAD=21,STAGE=['Admission','Follow-Up','Discharge'];
@@ -930,23 +930,23 @@ function paint(){
   if(ph===1)file(p,ease((p-80)/350)*(1-clamp((p-2550)/350)));
   if(ph===1)dock(ease((p-80)/350),p);
   if(ph===2)dock(1-ease(p/350),1e4);
-  const away=clamp((scrollY-70)/(H*.6)),byTone=PAL.map(()=>[]),dim=ph<3||!SOLID.ok&&ph<6?1:ph===3&&clock-born<2000?1-ease((clock-born-1250)/500):clamp(away*2.5);
+  const byTone=PAL.map(()=>[]),dim=ph<3||!SOLID.ok&&ph<6?1:ph===3&&clock-born<2000?1-ease((clock-born-1250)/500):0;
   if(dim>0)for(let i=0;i<live;i++){
-    const v=vis[i];if(v<=0&&away<=0)continue;let r=rad[i]*size;
-    r*=rs[i]*(ph===1?1:Math.max(v,away*.8));
+    const v=vis[i];if(v<=0)continue;let r=rad[i]*size;
+    r*=rs[i]*(ph===1?1:v);
     if(ph===0){const k=glow(i,p);if(k>.04){r=r*(1+.8*k)+k*.5;if(k>.12)lit.push(i,r*Math.min(1,k*1.25))}}
     if(r>.12)byTone[tone[i]].push(i,r);
   }
   const fill=(l,c)=>{if(!l.length)return;g.fillStyle=c;g.beginPath();for(let k=0;k<l.length;k+=2){const i=l[k],r=l[k+1];if(level>1){g.rect(x[i]-r*.88,y[i]-r*.88,r*1.76,r*1.76);continue}g.moveTo(x[i]+r,y[i]);g.arc(x[i],y[i],r,0,6.2832)}g.fill()};
   g.globalAlpha=ph<0?.5:ph===0?.5+.5*clamp(p/400):dim;byTone.forEach((l,c)=>fill(l,PAL[c]));g.globalAlpha=1;fill(lit,'rgba(225,250,255,.9)');if(ph===1)data(p);
-  if(ph===6)globe(p,1-clamp(away*2.5));else if(ph>=3)solid(p,away);if(ph===3){peek();swipe()}
+  if(ph===6)globe(p,1);else if(ph>=3)solid(p);if(ph===3){peek();swipe()}
   tags(p);if(ph===4)frame(p);
-  if(ph===5)timeline(p,1-clamp(away*2.5));
+  if(ph===5)timeline(p,1);
 }
 function move(f){
   if(hidden())return;
   if(stale){stale=false;const s=ph>=5?T()*.84/size:1;for(let i=0;i<N;i++){x[i]=cx+(hx[i]-cx)*s;y[i]=cy+(hy[i]-cy)*s;vx[i]=vy[i]=0;rs[i]=s}}
-  const away=clamp((scrollY-70)/(H*.6)),p=clock-from,sweep=spin(p),damp=Math.pow(.84,f),s=T()*.84/size,sp=ph===1||ph===2?.03:.045;
+  const p=clock-from,sweep=spin(p),damp=Math.pow(.84,f),s=T()*.84/size,sp=ph===1||ph===2?.03:.045;
   for(let i=0;i<live;i++){
     let X=hx[i]+Math.sin(clock/900+hy[i]/38)*1.6,Y=hy[i]+Math.cos(clock/1100+hx[i]/38)*1.6,R=1,k=sp;
     if(ph===0){
@@ -956,7 +956,6 @@ function move(f){
       // the scan steps down to make room for the logo
       const s=1-(1-FILE)*ease(p/450);X=cx+(X-cx)*s;Y=cy+(Y-cy)*s+(fy()-cy)*ease(p/450);R=Y<line(p)&&p>620?0:s*1.1;k=.09;
     }else if(ph>=5){X=cx+(hx[i]-cx)*s;Y=cy+(hy[i]-cy)*s;R=s*1.15}
-    if(away>0){X=cx+(X-cx)*(1+away*1.15)+Math.sin(ang[i]+clock/700)*away*34;Y=cy+(Y-cy)*(1+away*.7)+Math.cos(ang[i]*3+clock/800)*away*34+away*size*.3;R*=1-away*.35}
     vx[i]=(vx[i]+(X-x[i])*k*f)*damp;vy[i]=(vy[i]+(Y-y[i])*k*f)*damp;x[i]+=vx[i]*f;y[i]+=vy[i]*f;
     rs[i]+=(R-rs[i])*Math.min(1,.14*f);
   }
@@ -974,7 +973,6 @@ function step(now){
   if(ph===4&&queue.length&&clock-from>900&&(frames=(frames+1)%3)===0)oneTile();
   rotate(dt);
   for(let f=dt/16.7,n=Math.ceil(f/1.5),k=0;k<n;k++)move(f/n);
-  gap.style.opacity=1-clamp((scrollY-60)/170);
   paint();raf=requestAnimationFrame(step);
 }
 function found(at,words){grab=null;tap=at;mine=!!at;phase(4);say((words||(at?'You Found It: ':'Found: '))+what());const[n,s]=algo();$('algo').innerHTML='<i>Algorithm</i>'+n+'<i>'+s+'</i>';$('algo').classList.add('on')}
