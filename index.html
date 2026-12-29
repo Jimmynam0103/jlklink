@@ -25,6 +25,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #8db4ff;outline-offset:2p
 .glow i:last-child{right:-75vmax;bottom:-60vmax;background:radial-gradient(closest-side,rgba(40,70,130,.18),transparent);animation:drift 21s ease-in-out infinite alternate-reverse}
 @keyframes drift{to{transform:translate(18vmax,14vmax)}}
 header{position:relative;text-align:center;padding-top:16px;overflow:hidden}
+.pad{position:absolute;left:50%;transform:translate(-50%,-50%);border-radius:30px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .layer{position:absolute;left:0;top:0;opacity:0;pointer-events:none;will-change:transform}
 #scan{position:absolute;top:0;left:0;width:100%;height:100%;cursor:pointer}
 .over{position:relative;pointer-events:none}
@@ -212,6 +213,7 @@ svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-widt
 <a class="notice" href="https://isc2027.mapyourshow.com/8_0/exhview/index.cfm?selectedBooth=407" target="_blank" rel="noopener" aria-label="Upcoming Event: International Stroke Conference 2027, Houston, Booth #407. Open the booth map in a new tab"><p><em>Upcoming Event</em><span>Houston · Booth #407</span></p><b>International Stroke Conference 2027</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg><small>Map</small></a>
 <header id="hero">
 <canvas id="scan" role="img" aria-label="Illustration in five steps: a brain is scanned, uploaded to AISCAN, stripped of patient information and checked for a lesion, sorted by sequence into a patient timeline for AI reports, then joined with data from many hospitals into a globe"></canvas>
+<div class="pad" id="pad" hidden></div>
 <button class="ask" id="ask" type="button" aria-label="Use JLK to find the lesion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.200"/></svg>Use JLK</button>
 <p class="algo" id="algo" aria-live="polite"></p>
 <div class="over">
@@ -585,6 +587,8 @@ const RAD=66,SAY=['Scanning The Brain','Uploading To AISCAN','Removing Patient I
 const TAGS=[['Name','Sample Patient'],['Patient ID','000-0000'],['Birth Date','1960-01-01'],['Hospital','Sample Center']];
 const say=t=>{if(hint.textContent!==t)hint.textContent=t};
 function phase(k){
+  // while the brain can be turned, a finger on it never scrolls or reloads the page, whichever way it moves first
+  $('pad').hidden=k!==3;document.documentElement.style.overscrollBehaviorY=k>=0&&k<6?'none':'';
   ph=k;from=clock;if(k!==4)say(SAY[k]||'Tap To Start The Scan');$('tap').classList.toggle('off',k>=0);$('ready').classList.toggle('on',k===5);$('scale').classList.toggle('on',k===6);if(k===6)pack();
   $('ask').classList.remove('on');$('algo').classList.remove('on');hint.disabled=k!==6;hint.classList.toggle('found',k===6);
   if(k===3){
@@ -646,7 +650,7 @@ function rotate(dt){
 function fit(){
   const r=cv.getBoundingClientRect(),q=sharp();if(!r.width)return;
   const first=!W,ox=cx,oy=cy;W=r.width;H=r.height;cv.width=W*q;cv.height=H*q;g.setTransform(q,0,0,q,0,0);
-  const b=gap.getBoundingClientRect();size=b.height-26;top=b.top-r.top+16;cx=W/2;cy=top+size/2;$('ask').style.top=cv.offsetTop+cy+'px';$('algo').style.top=cv.offsetTop+top+size-42+'px';
+  const b=gap.getBoundingClientRect();size=b.height-26;top=b.top-r.top+16;cx=W/2;cy=top+size/2;$('ask').style.top=$('pad').style.top=cv.offsetTop+cy+'px';$('pad').style.width=Math.min(W,size*1.45)+'px';$('pad').style.height=size+24+'px';$('algo').style.top=cv.offsetTop+top+size-42+'px';
   if(first)fresh(-1);else{pose(0);for(let i=0;i<N;i++){x[i]+=cx-ox;y[i]+=cy-oy}}
   if(calm)still();
 }
@@ -976,17 +980,21 @@ function step(now){
 function found(at,words){grab=null;tap=at;mine=!!at;phase(4);say((words||(at?'You Found It: ':'Found: '))+what());const[n,s]=algo();$('algo').innerHTML='<i>Algorithm</i>'+n+'<i>'+s+'</i>';$('algo').classList.add('on')}
 const go=()=>{if(!calm&&!raf){last=0;raf=requestAnimationFrame(step)}};
 // click, not pointerdown, so scrolling past does nothing
-// turning by finger: sideways strokes turn the brain, up and down still scrolls the page
-cv.style.touchAction='pan-y';let slid=false;
-cv.addEventListener('pointerdown',e=>{slid=false;if(ph!==3||clock-born<READY)return;grab={x:e.clientX,y:e.clientY,t:e.timeStamp,far:0};push=0;act=clock-READY});
+// turning by finger: strokes that start on the brain turn it in every direction, strokes beside or below it scroll the page
+let slid=false;const pad=$('pad'),both=(n,f)=>[cv,pad].forEach(e=>e.addEventListener(n,f));
+pad.addEventListener('touchmove',e=>{if(e.cancelable&&e.touches.length===1)e.preventDefault()},{passive:false});
+both('pointerdown',e=>{slid=false;if(ph!==3||!e.isPrimary||e.pointerType==='touch'&&e.currentTarget===cv)return;grab={x:e.clientX,y:e.clientY,t:e.timeStamp,far:0};push=0;act=Math.max(act,clock-READY)});
 addEventListener('pointermove',e=>{
-  if(!grab||ph!==3)return;const dx=e.clientX-grab.x,dy=e.clientY-grab.y,q=Math.max(4,e.timeStamp-grab.t),k=2.6/size;
+  if(!grab||ph!==3||!e.isPrimary)return;
+  // a finger that was already down while the brain was being built takes hold of it as soon as it is ready
+  if(clock-born<READY){grab.x=e.clientX;grab.y=e.clientY;grab.t=e.timeStamp;return}
+  const dx=e.clientX-grab.x,dy=e.clientY-grab.y,q=Math.max(4,e.timeStamp-grab.t),k=2.6/size;
   grab.far+=Math.hypot(dx,dy);if(grab.far<7)return;
-  if(!slid){slid=held=true;ping=null;try{cv.setPointerCapture(e.pointerId)}catch{}}
+  if(!slid){slid=held=true;ping=null;try{(pad.hidden?cv:pad).setPointerCapture(e.pointerId)}catch{}}
   yaw+=dx*k;tilt=clamp(tilt+dy*k,-.35,1.35);push=push*.6+dx*k/q*.4;grab.x=e.clientX;grab.y=e.clientY;grab.t=e.timeStamp;act=clock-READY;
 });
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(grab){if(e.timeStamp-grab.t>90)push=0;grab=null}});
-cv.addEventListener('click',e=>{
+both('click',e=>{
   if(slid){slid=false;return}
   if(ph<0)return begin();if(calm)return;const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let hit=false;
   if(ph===3&&clock-born<READY)return;
