@@ -25,7 +25,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #8db4ff;outline-offset:2p
 .glow i:last-child{right:-75vmax;bottom:-60vmax;background:radial-gradient(closest-side,rgba(40,70,130,.18),transparent);animation:drift 21s ease-in-out infinite alternate-reverse}
 @keyframes drift{to{transform:translate(18vmax,14vmax)}}
 header{position:relative;text-align:center;padding-top:16px;overflow:hidden}
-.pad{position:absolute;left:50%;transform:translate(-50%,-50%);border-radius:30px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.pad{position:absolute;left:50%;transform:translate(-50%,-50%);border-radius:50%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .layer{position:absolute;left:0;top:0;opacity:0;pointer-events:none;will-change:transform}
 #scan{position:absolute;top:0;left:0;width:100%;height:100%;cursor:pointer}
 .over{position:relative;pointer-events:none}
@@ -587,8 +587,8 @@ const RAD=66,SAY=['Scanning The Brain','Uploading To AISCAN','Removing Patient I
 const TAGS=[['Name','Sample Patient'],['Patient ID','000-0000'],['Birth Date','1960-01-01'],['Hospital','Sample Center']];
 const say=t=>{if(hint.textContent!==t)hint.textContent=t};
 function phase(k){
-  // while the brain can be turned, a finger on it never scrolls or reloads the page, whichever way it moves first
-  $('pad').hidden=k!==3;document.documentElement.style.overscrollBehaviorY=k>=0&&k<6?'none':'';
+  // while the brain can be turned, a finger on it never scrolls the page, whichever way it moves first. Everywhere else the page scrolls and reloads as usual
+  $('pad').hidden=k!==3;
   ph=k;from=clock;if(k!==4)say(SAY[k]||'Tap To Start The Scan');$('tap').classList.toggle('off',k>=0);$('ready').classList.toggle('on',k===5);$('scale').classList.toggle('on',k===6);if(k===6)pack();
   $('ask').classList.remove('on');$('algo').classList.remove('on');hint.disabled=k!==6;hint.classList.toggle('found',k===6);
   if(k===3){
@@ -650,7 +650,7 @@ function rotate(dt){
 function fit(){
   const r=cv.getBoundingClientRect(),q=sharp();if(!r.width)return;
   const first=!W,ox=cx,oy=cy;W=r.width;H=r.height;cv.width=W*q;cv.height=H*q;g.setTransform(q,0,0,q,0,0);
-  const b=gap.getBoundingClientRect();size=b.height-26;top=b.top-r.top+16;cx=W/2;cy=top+size/2;$('ask').style.top=$('pad').style.top=cv.offsetTop+cy+'px';$('pad').style.width=Math.min(W,size*1.45)+'px';$('pad').style.height=size+24+'px';$('algo').style.top=cv.offsetTop+top+size-42+'px';
+  const b=gap.getBoundingClientRect();size=b.height-26;top=b.top-r.top+16;cx=W/2;cy=top+size/2;$('ask').style.top=$('pad').style.top=cv.offsetTop+cy+'px';$('pad').style.width=size*1.12+'px';$('pad').style.height=size*1.04+'px';$('algo').style.top=cv.offsetTop+top+size-42+'px';
   if(first)fresh(-1);else{pose(0);for(let i=0;i<N;i++){x[i]+=cx-ox;y[i]+=cy-oy}}
   if(calm)still();
 }
