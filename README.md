@@ -11,7 +11,7 @@ All links for JLK, on one mobile page. Visitors at the International Stroke Conf
 | Section | What it does |
 | --- | --- |
 | Upcoming Event bar | Opens the [official ISC 2027 floor plan](https://isc2027.mapyourshow.com/8_0/exhview/index.cfm?selectedBooth=407) in a new tab, with the JLK booth pinned |
-| Tap Me! | Short interactive illustration: scan, upload to AISCAN, de-identify, find the lesion, add to a research dataset |
+| Tap Me! | Short interactive illustration: scan, upload to AISCAN, de-identify, build a 3D brain, turn it by finger to find the lesion, add to a research dataset |
 | AISCAN | [AISCAN paper](https://doi.org/10.1161/JAHA.126.050940) and demo request. Research purpose only |
 | STROGENT, FASTRO | Short description and a link to each product page |
 | Request a Live Demo, Contact JLK | [JLK contact page](https://www.jlkgroup.com/en/contact/) |
@@ -21,6 +21,8 @@ All links for JLK, on one mobile page. Visitors at the International Stroke Conf
 | Footer | LinkedIn, YouTube, email, US phone number, and office addresses |
 
 The brain images in the illustration are drawn from dots with made-up lesions. They are not diagnostic output.
+
+The 3D brain shape is derived from the MNI ICBM152 average brain atlas. Copyright (C) 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. The full notice is in `index.html`; keep it there.
 
 ## Files
 
