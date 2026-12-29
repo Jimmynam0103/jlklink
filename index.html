@@ -83,17 +83,17 @@ background:linear-gradient(var(--navy),var(--navy)) padding-box,conic-gradient(f
 /* text keeps its final width while the card grows, so lines do not jump */
 .info{position:relative;width:calc(100cqw - 4px);padding:4px 18px 18px}
 .duo .info{width:calc(100cqw - 92px);padding:4px 14px 16px}
-.duo .info .tag{font-size:18px}.duo .visit{font-size:15px;gap:4px;padding:0 4px}
+.duo .info .tag{font-size:18px}.duo .visit{font-size:16px}
 .info p{margin:8px 0 0;color:var(--soft);line-height:1.4;text-wrap:balance}
 .info .tag{color:#fff;font-weight:600;font-size:20px;line-height:1.2;letter-spacing:-.012em}
 .visit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin-top:20px;border-radius:12px;background:#fff;color:var(--navy);font-weight:600;font-size:17px}
 .visit .i{color:var(--navy)!important}
+.visit.two{margin-top:10px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);color:#fff}.visit.two .i{color:#fff!important}
 .visit{position:relative;z-index:1;overflow:hidden;transition:background .25s,color .25s,box-shadow .25s,transform .2s}
 .visit .i{transition:transform .25s,color .25s}
-@media(hover:hover){.visit:hover{background:var(--cobalt);color:#fff;box-shadow:0 0 0 4px rgba(47,107,255,.35),0 10px 26px rgba(47,107,255,.5);transform:translateY(-2px)}.visit:hover .i{color:#fff!important;transform:translateX(7px)}.paper:hover{text-decoration:underline;text-underline-offset:4px}}
+@media(hover:hover){.visit:hover{background:var(--cobalt);color:#fff;box-shadow:0 0 0 4px rgba(47,107,255,.35),0 10px 26px rgba(47,107,255,.5);transform:translateY(-2px)}.visit:hover .i{color:#fff!important;transform:translateX(7px)}}
 .visit:active{background:var(--cobalt);color:#fff;transform:scale(.97)}
 .visit:active .i{color:#fff!important}
-.paper{display:flex;align-items:center;justify-content:center;margin:4px 0 0;min-height:46px;padding:0 12px;color:#9cc0ff;font-weight:600}
 .info small{display:block;margin-top:10px;color:var(--soft);font-size:11px;line-height:1.2}
 .info .tag{margin-top:0}
 .pub{display:flex;align-items:center;gap:12px;margin:0 16px;padding:14px 0;border-top:1px solid var(--edge);text-align:left;font-weight:600;font-size:16px;line-height:1.32}
@@ -151,9 +151,9 @@ svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-widt
 .soc svg:not(.i){fill:currentColor}
 .mail{color:var(--soft);font-size:15px;margin:0}
 .mail a{display:inline-flex;align-items:center;min-height:44px}
-.offices{margin-top:14px;padding-top:4px;border-top:1px solid var(--edge);font-style:normal;text-align:left;color:var(--soft);font-size:12px;line-height:1.4}
-.offices p{margin:11px 0 0;text-wrap:pretty}
-.offices b{display:block;margin-bottom:2px;color:#fff;font-weight:600;font-size:13px}
+.offices{margin-top:14px;padding-top:4px;border-top:1px solid var(--edge);font-style:normal;text-align:left;color:var(--soft);font-size:10.5px;line-height:1.4}
+.offices p{margin:8px 0 0;text-wrap:pretty}
+.offices b{display:block;margin-bottom:2px;color:#fff;font-weight:600;font-size:11.5px}
 .bit{position:fixed;z-index:9;width:8px;height:8px;border-radius:50%;pointer-events:none}
 @media(max-width:374px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:33px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
@@ -179,8 +179,8 @@ svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-widt
 <div class="slide" id="p-aiscan" inert><div class="in"><div class="info">
 <p class="tag">Imaging Data, Ready For Research</p>
 <p>Sort, search and analyze stroke imaging, then export it as a dataset</p>
-<a class="visit" href="https://ai-scan.ai/">Visit AISCAN Website<svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
-<a class="paper" href="https://doi.org/10.1161/JAHA.126.050940">Read The AISCAN Paper</a>
+<a class="visit" href="https://doi.org/10.1161/JAHA.126.050940">Read The AISCAN Paper<svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+<a class="visit two" href="https://www.jlkgroup.com/en/contact/">Request For Demo<svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
 <small>Research Purpose Only</small>
 </div></div></div>
 </div>
@@ -191,7 +191,7 @@ svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-widt
 <div class="slide" id="p-strogent" inert><div class="in"><div class="info">
 <p class="tag">AI Analysis For Stroke CT And MRI</p>
 <p>Brings AI results from CT, CT angiography, CT perfusion and MRI together in one platform for stroke teams</p>
-<a class="visit" href="https://www.jlkgroup.com/en/medihub_stroke/">Visit STROGENT Website<svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+<a class="visit" href="https://www.jlkgroup.com/en/medihub_stroke/">Visit STROGENT<svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
 </div></div></div>
 </div>
 <div class="pc">
@@ -199,7 +199,7 @@ svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-widt
 <div class="slide" id="p-fastro" inert><div class="in"><div class="info">
 <p class="tag">Mobile Review And Team Alerts</p>
 <p>Sends real-time alerts, connects the stroke team by chat, and shows CT and MRI on a phone or computer</p>
-<a class="visit" href="https://www.jlkgroup.com/en/fastro/">Visit FASTRO Website<svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+<a class="visit" href="https://www.jlkgroup.com/en/fastro/">Visit FASTRO<svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
 </div></div></div>
 </div>
 </div>
