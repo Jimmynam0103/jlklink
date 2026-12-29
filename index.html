@@ -176,7 +176,7 @@ svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-widt
 <div id="meetup">
 <p>ISC 2027, Booth #407</p>
 <div id="cal"></div>
-<a href="https://calendly.com/sjnam-jlkgroup/new-meeting?month=2027-02">Open In Calendly</a>
+<a href="https://calendly.com/sjnam-jlkgroup/new-meeting?month=2027-02&amp;timezone=America/Chicago">Open In Calendly</a>
 </div>
 <div id="book" hidden>
 <h2>February 2027</h2>
@@ -213,7 +213,7 @@ function calendly(){
     const s=document.createElement('script');s.src='https://assets.calendly.com/assets/external/widget.js';
     s.onload=()=>window.Calendly?ok():no();s.onerror=no;setTimeout(no,9000);document.head.append(s);
   }).then(()=>{
-    Calendly.initInlineWidget({url:CALENDLY+(CALENDLY.includes('?')?'&':'?')+'hide_event_type_details=1&month=2027-02',parentElement:$('cal')});
+    Calendly.initInlineWidget({url:CALENDLY+(CALENDLY.includes('?')?'&':'?')+'hide_event_type_details=1&month=2027-02&timezone=America/Chicago',parentElement:$('cal')});
   }).catch(()=>{$('meetup').hidden=true;$('book').hidden=false});
 }
 $('meetup').hidden=!CALENDLY;$('book').hidden=!!CALENDLY;
