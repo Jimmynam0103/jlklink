@@ -491,10 +491,16 @@ function thumb(){
   turned(b,b.face+rnd(-.7,.7),TILT,2,(i,X,Y,v,t,r)=>{if(v<.05)return;h.fillStyle=b.hot[i]?HOT:PAL[t];h.beginPath();h.arc(z/2+X*k,z/2+Y*k,Math.max(r*1.5,b.hot[i]?.0165:0)*v*k,0,6.3);h.fill()});
   return c;
 }
-function logo(a,k){
+// upload: the scan sends its dots up into AISCAN, row by row, while the bar fills
+const SENT=2550,DOCK=()=>top+size*.12,sent=p=>clamp((p-750)/(SENT-750)),leave=i=>450+(1-(late[i]-150)/1250)*1500;
+function dock(a,p){
   const m=document.querySelector('.big .m'),w=document.querySelector('.big .w');if(a<=0||!m.naturalWidth||!w.naturalWidth)return;
-  const mh=66*k,mw=mh*m.naturalWidth/m.naturalHeight,ww=112*k,wh=ww*w.naturalHeight/w.naturalWidth;
-  g.globalAlpha=a;g.drawImage(m,cx-mw/2,cy-16-mh/2,mw,mh);g.drawImage(w,cx-ww/2,cy+34,ww,wh);g.globalAlpha=1;
+  const done=ph===2?1:sent(p),pop=1+.07*Math.sin(clamp((p-SENT)/350)*Math.PI)*(ph===1?1:0),Y=DOCK(),mh=38*pop,mw=mh*m.naturalWidth/m.naturalHeight,ww=100*pop,wh=ww*w.naturalHeight/w.naturalWidth,L=cx-(mw+9+ww)/2,B=Y+31,bw=132,bx=cx-bw/2-15;
+  if(ph===1&&done>0){const q=a*(.3+.12*Math.sin(p/90))*(done<1?1:1-clamp((p-SENT)/500)),h=g.createRadialGradient(cx,Y+6,0,cx,Y+6,95);h.addColorStop(0,'rgba(90,150,255,.75)');h.addColorStop(1,'rgba(90,150,255,0)');g.globalAlpha=q;g.fillStyle=h;g.beginPath();g.arc(cx,Y+6,95,0,TURN);g.fill()}
+  g.globalAlpha=a;g.drawImage(m,L,Y-mh/2,mw,mh);g.drawImage(w,L+mw+9,Y-wh/2,ww,wh);
+  g.fillStyle='rgba(170,190,225,.25)';pill(bx,B,bw,5,2.5);g.fill();
+  if(done>.02){g.fillStyle='#9fc3ff';pill(bx,B,Math.max(5,bw*done),5,2.5);g.fill()}
+  g.fillStyle='#fff';g.font='600 12px ID,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(Math.round(done*100)+'%',bx+bw+8,B+3);g.globalAlpha=1;
 }
 const pill=(a,b,w,h,r)=>{g.beginPath();g.roundRect?g.roundRect(a,b,w,h,r):g.rect(a,b,w,h)};
 const TURN=6.2832,SPIN=2900,spin=p=>{const k=clamp((p-250)/SPIN);return k<=0?0:TURN*2.5*(k*k*.55+k*.45)};
@@ -574,8 +580,8 @@ function paint(){
     const k=calm?1:ease((p-(i===4?0:350+[1,0,1,0,0,0,1,0,1][i]*180+i*45))/420),[X,Y]=spot(i),z=s*(.7+.3*k);if(k<=0)continue;
     g.globalAlpha=k;pill(X-z/2,Y-z/2,z,z,12);g.fillStyle='#0b1322';g.fill();g.lineWidth=1.3;g.strokeStyle=i===4?'#9fc3ff':'rgba(170,190,225,.3)';g.stroke();
     if(tiles[i])g.drawImage(tiles[i],X-z/2,Y-z/2,z,z);g.globalAlpha=1}}
-  if(ph===1)logo(ease((p-700)/600),1+.05*Math.sin(p/170)*clamp((p-900)/500)+(p>2700?.12*ease((p-2700)/400):0));
-  if(ph===2)logo(1-ease(p/350),1.12+p/900);
+  if(ph===1)dock(ease((p-80)/350),p);
+  if(ph===2)dock(1-ease(p/350),1e4);
   const away=clamp((scrollY-70)/(H*.6)),start=mine?0:850,beat=calm||ph!==4?1:1+.12*Math.max(0,Math.sin(clock/300)),byTone=PAL.map(()=>[]),hot=[];
   for(let i=0;i<live;i++){
     const v=vis[i];if(v<=0&&away<=0)continue;let r=rad[i]*size,on=false;
@@ -583,7 +589,8 @@ function paint(){
       if(ph===3){if(ping&&!ping.far){const q=clock-ping.t,d=Math.hypot(hx[i]-ping.x,hy[i]-ping.y);if(d<RAD){const k=Math.sin(clamp((q-d*6)/1300)*Math.PI);if(k>0){soft.push(i,r*rs[i]*(.5+k*.75))}}}}
       else{const o=ph===5?9e3:p-start-Math.hypot(hx[i]-(tap?tap[0]:(box[0]+box[2])/2),hy[i]-(tap?tap[1]:(box[1]+box[3])/2))*8;if(o>0){on=true;r+=(Math.max(r*1.15,.0072*size)-r)*clamp(o/400);if(o<400)r*=1+.8*Math.sin(o/400*3.14);r*=beat}}
     }
-    r*=rs[i]*(ph===1?1:Math.max(v,away*.8));if(ph===0){const k=glow(i,p);if(k>.04){r=r*(1+.8*k)+k*.5;if(k>.12)lit.push(i,r*Math.min(1,k*1.25))}}
+    r*=rs[i]*(ph===1?1:Math.max(v,away*.8));if(ph===1&&p>leave(i))lit.push(i,r*1.25);
+    if(ph===0){const k=glow(i,p);if(k>.04){r=r*(1+.8*k)+k*.5;if(k>.12)lit.push(i,r*Math.min(1,k*1.25))}}
     if(r>.12)(on?hot:byTone[tone[i]]).push(i,r);
   }
   const fill=(l,c)=>{g.fillStyle=c;g.beginPath();for(let k=0;k<l.length;k+=2){const i=l[k],r=l[k+1];g.moveTo(x[i]+r,y[i]);g.arc(x[i],y[i],r,0,6.2832)}g.fill()};
@@ -603,8 +610,10 @@ function move(f){
     if(ph===0){
       // two passes: the first sketches the dots in from outside, the second brings them to full size
       const n=sweep-turn[i],l=p>SPIN+250?1:n<0?0:n<TURN?.68:1,o=1+(1-l)*.17,w=(p-WAVE)*.36-dist[i],b=w>0&&w<26?1.045:1;R=l?l*.9+.1:.12;X=cx+(X-cx)*o*b;Y=cy+(Y-cy)*o*b;k=.075}
-    else if(ph===1&&p>late[i]){
-      if(p<2550){const a=ang[i]+p*.0024;X=cx+Math.cos(a)*size*.47*far[i];Y=cy+Math.sin(a)*size*.42*far[i];R=.62}else{X=cx;Y=cy-14;R=0;k=.06}
+    else if(ph===1){
+      // the scan steps down to make room, then each dot flies up and into the logo
+      const s=1-.4*ease(p/450),q=clamp((p-leave(i))/620);X=cx+(X-cx)*s;Y=cy+(Y-cy)*s+size*.19*ease(p/450);R=s*1.15;k=.09;
+      if(q>0){const e=q*q*(3-2*q);X=cx+(X-cx)*(1-e)+(hx[i]-cx)*.35*e*(1-q*.6);Y+=(DOCK()+36-Y)*q*q;R*=q<1?1-.35*q:0;x[i]=X;y[i]=Y;vx[i]=vy[i]=0;if(q===1)rs[i]=0}
     }else if(ph===5){X=cx+(hx[i]-cx)*s;Y=cy+(hy[i]-cy)*s;R=s*1.15}
     if(away>0){X=cx+(X-cx)*(1+away*1.15)+Math.sin(ang[i]+clock/700)*away*34;Y=cy+(Y-cy)*(1+away*.7)+Math.cos(ang[i]*3+clock/800)*away*34+away*size*.3;R*=1-away*.35}
     vx[i]=(vx[i]+(X-x[i])*k*f)*damp;vy[i]=(vy[i]+(Y-y[i])*k*f)*damp;x[i]+=vx[i]*f;y[i]+=vy[i]*f;
