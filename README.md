@@ -1,2 +1,53 @@
 # jlklink
-All Links for JLK
+
+All links for JLK, on one mobile page. Visitors at the International Stroke Conference (ISC) 2027 open it by scanning a QR code at the JLK booth.
+
+**Live page:** https://jimmynam0103.github.io/jlklink/
+
+**Event:** International Stroke Conference 2027, Houston, Booth #407
+
+## What Is on the Page
+
+| Section | What it does |
+| --- | --- |
+| Upcoming Event bar | Opens the [official ISC 2027 floor plan](https://isc2027.mapyourshow.com/8_0/exhview/index.cfm?selectedBooth=407) in a new tab, with the JLK booth pinned |
+| Tap Me! | Short interactive illustration: scan, upload to AISCAN, de-identify, find the lesion, add to a research dataset |
+| AISCAN | [AISCAN paper](https://doi.org/10.1161/JAHA.126.050940) and demo request. Research purpose only |
+| STROGENT, FASTRO | Short description and a link to each product page |
+| Request a Live Demo, Contact JLK | [JLK contact page](https://www.jlkgroup.com/en/contact/) |
+| Clinical Publications | Two recent papers and the [full list](https://www.jlkgroup.com/en/publications/) |
+| Schedule a Meeting | Calendly booking inside the page, in Houston time |
+| Visit our Website | [jlkgroup.com](https://www.jlkgroup.com/en/) |
+| Footer | LinkedIn, YouTube, email, US phone number, and office addresses |
+
+The brain images in the illustration are drawn from dots with made-up lesions. They are not diagnostic output.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | The whole page: text, styles, scripts, logos, and font in one file |
+| `.nojekyll` | Tells GitHub Pages to serve the files as they are |
+| `README.md` | This file |
+
+There is nothing to install or build in this repository. The Calendly calendar is the only part of the page loaded from another service.
+
+## How to Update
+
+1. Open `index.html` on GitHub and select the pencil icon.
+2. Use Ctrl+F to find the text or link, then change it.
+3. Select **Commit changes** on the `main` branch.
+4. Wait about a minute, then refresh the live page.
+
+The QR code only stores the page address, so it keeps working after any edit. Renaming the repository or the GitHub account changes the address and breaks printed QR codes.
+
+## Before the Event
+
+- Scan the printed QR code with an iPhone and an Android phone.
+- Tap the event bar and check that the floor plan still shows Booth #407.
+- Check that the Calendly times match the booth schedule.
+- Open every other link once.
+
+## Contact
+
+JLK US, Inc.: [us@jlkgroup.com](mailto:us@jlkgroup.com), +1 530-601-3259
