@@ -74,10 +74,13 @@ background:linear-gradient(var(--navy),var(--navy)) padding-box,conic-gradient(f
 svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .c{transition:transform .25s}
 [aria-expanded=true] .c{transform:rotate(90deg)!important}
-#book{text-align:left;border:1px solid var(--edge);border-radius:16px;background:var(--glass);margin-top:10px;padding:16px;animation:drop .4s cubic-bezier(.2,.9,.25,1) both}
+#meetup,#book{text-align:left;border:1px solid var(--edge);border-radius:16px;background:var(--glass);margin-top:10px;padding:16px;animation:drop .4s cubic-bezier(.2,.9,.25,1) both}
 @keyframes drop{from{opacity:0;transform:translateY(-16px) scale(.97)}}
 #book h2{margin:0 0 8px;font-weight:600;font-size:16px}
-#cal{height:700px;margin-top:10px;border-radius:16px;overflow:hidden;background:#fff;color:var(--navy);line-height:3}
+#meetup{padding:16px 0 4px;text-align:center}
+#meetup p{margin:0 16px 14px;font-weight:600;text-wrap:balance}
+#meetup a{display:inline-flex;align-items:center;min-height:46px;color:#9cc0ff;font-weight:600}
+#cal{height:680px;overflow:hidden;background:#fff;color:var(--navy);line-height:3}
 .days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:18px}
 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .days button,.slots button{min-height:46px;padding:4px 0;border:0;border-radius:11px;background:rgba(255,255,255,.1);color:#fff;font:600 15px/1.25 ID,Inter,system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .2s}
@@ -132,7 +135,11 @@ svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-widt
 <a class="row" href="https://www.jlkgroup.com/en/contact/"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Request A Live Demo</span><svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
 <a class="row" href="https://www.jlkgroup.com/en/publications/"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3 4.500v14c4 0 7 .5 9 2 2-1.500 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.500v14"/></svg><span>Clinical Publications</span><svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
 <button class="row" id="meet" type="button" aria-expanded="false" aria-controls="book"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="16" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><span>Schedule A Meeting</span><svg class="i c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-<div id="cal" hidden></div>
+<div id="meetup" hidden>
+<p>Meet Dr. Wi-Sun Ryu, Chief Medical Officer, At Booth #407</p>
+<div id="cal"></div>
+<a href="https://calendly.com/sjnam-jlkgroup/new-meeting?month=2027-02">Open In Calendly</a>
+</div>
 <div id="book" hidden>
 <h2>February 2027</h2>
 <div class="days" id="days" role="group" aria-label="Day"></div>
@@ -158,22 +165,22 @@ svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-widt
 <script>
 {
 const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-// Paste the Calendly event link here, such as https://calendly.com/jlk/isc2027. While it is empty, the email request below is used.
-const CALENDLY='';
+// Paste the Calendly event link here. If it is empty or does not load, the email request below is used.
+const CALENDLY='https://calendly.com/sjnam-jlkgroup/new-meeting';
 let loading;
 function calendly(){
   return loading??=new Promise((ok,no)=>{
     const s=document.createElement('script');s.src='https://assets.calendly.com/assets/external/widget.js';
     s.onload=()=>window.Calendly?ok():no();s.onerror=no;setTimeout(no,9000);document.head.append(s);
-  }).then(()=>{$('cal').textContent='';Calendly.initInlineWidget({url:CALENDLY+(CALENDLY.includes('?')?'&':'?')+'hide_gdpr_banner=1',parentElement:$('cal')})});
+  }).then(()=>{$('cal').textContent='';Calendly.initInlineWidget({url:CALENDLY+(CALENDLY.includes('?')?'&':'?')+'hide_event_type_details=1&month=2027-02',parentElement:$('cal')})});
 }
-let panel=CALENDLY?'cal':'book';
+let panel=CALENDLY?'meetup':'book';
 $('meet').setAttribute('aria-controls',panel);
 $('meet').addEventListener('click',()=>{
   const show=$(panel).hidden;$(panel).hidden=!show;$('meet').setAttribute('aria-expanded',String(show));
-  if(show&&panel==='cal'&&!loading){
+  if(show&&panel==='meetup'&&!loading){
     $('cal').textContent='Loading Available Times';
-    calendly().catch(()=>{const shown=!$('cal').hidden;$('cal').hidden=true;panel='book';$('book').hidden=!shown;$('meet').setAttribute('aria-controls','book')});
+    calendly().catch(()=>{const shown=!$('meetup').hidden;$('meetup').hidden=true;panel='book';$('book').hidden=!shown;$('meet').setAttribute('aria-controls','book')});
   }
 });
 // Meeting days and times: exhibit floor hours, 9 AM to 5 PM on February 10 and 11
