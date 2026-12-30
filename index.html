@@ -201,7 +201,7 @@ svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-widt
 .cols{display:grid;grid-template-columns:auto auto;justify-content:start;gap:32px}
 .bit{position:fixed;z-index:9;width:8px;height:8px;border-radius:50%;pointer-events:none}
 .ready.scale{font-size:clamp(33px,10.4vw,44px);white-space:nowrap;text-shadow:0 1px 14px rgba(6,14,34,.75)}
-.scale b{display:block;font-weight:700;opacity:.7}
+.scale b{display:block;font-weight:700;opacity:.8}
 .ready.scale.on{transition-delay:2.9s}
 @media(max-height:720px){.yo{font-size:45px}.ready{font-size:min(42px,12.6vw)}.ready.scale{font-size:36px}}
 @media(max-width:374px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:27px}.notice{padding-left:8px;padding-right:44px}.notice svg{right:12px}.notice small{right:11px}.notice b{font-size:15px}}
@@ -800,9 +800,18 @@ function pack(){
 const spark=(c=>{const m=document.createElement('canvas'),h=m.getContext('2d');m.width=m.height=64;const f=h.createRadialGradient(32,32,0,32,32,32);f.addColorStop(0,`rgba(${c},1)`);f.addColorStop(.18,`rgba(${c},.55)`);f.addColorStop(.5,`rgba(${c},.14)`);f.addColorStop(1,`rgba(${c},0)`);h.fillStyle=f;h.fillRect(0,0,64,64);return m}),COOL=spark('140,195,255'),WARM=spark('255,196,120');
 const GRID=[];for(let o=0;o<180;o+=30)GRID.push(Array.from({length:49},(_,i)=>ball(i*7.5-180>90?180-(i*7.5-180):i*7.5-180<-90?-180-(i*7.5-180):i*7.5-180,Math.abs(i*7.5-180)>90?o+180:o)));for(const l of[-60,-30,0,30,60])GRID.push(Array.from({length:49},(_,i)=>ball(l,i*7.5)));
 const SHADE=['#1d3a72','#2f5da8','#4b86d6','#7db4f3','#b5d8ff','#f0f8ff'],BELT=[[1.27,.34,-.32,.00032],[1.42,.27,.42,-.00022]];
-// the unicorn of the logo, taken from the logo itself and drawn once with a soft glow
-const horse=(()=>{const c=document.createElement('canvas'),h=c.getContext('2d'),z=7,m=5;c.width=(38.6+m*2)*z;c.height=(22.8+m*2)*z;h.scale(z,z);h.translate(m-533.2,m-56.5);h.shadowBlur=3.2*z;
-  const d=[...document.querySelectorAll('.logo path')].slice(3);for(const pass of[1,0]){h.shadowColor=pass?'rgba(120,180,255,.9)':'transparent';for(const e of d){h.fillStyle=e.getAttribute('fill');h.fill(new Path2D(e.getAttribute('d')))}}return c})();
+// the unicorn of the logo, taken from the logo itself and moving the same way: turn, stretch and shift of each part around its joint, then where in the beat it starts
+const BEAT=1900,JOINT={'u-w':[552.8,70.2,-9,17,.82,1.06,0],'u-f':[552.1,70.3,-5,12,1,1,-.05],'u-k':[561.4,75,9,-13,1,1,0],'u-l':[558.3,75.4,9,-13,1,1,.17],'u-t':[543.8,77.3,-5,9,1,1,-.08]};
+const HORSE=[...document.querySelectorAll('.logo path')].slice(3).map(e=>[new Path2D(e.getAttribute('d')),e.getAttribute('fill'),JOINT[e.getAttribute('class')],!!e.closest('.u-h')]);
+function unicorn(X,Y,w,time){
+  const z=w/38.6,at=o=>calm?.6:.5-.5*Math.cos((time/BEAT+o)*TURN),run=at(.03);
+  g.save();g.translate(X,Y);g.scale(z,z);g.translate(0,11.4-1.5*run);g.rotate(-.052*run);g.translate(-552.5,-79.3);g.lineJoin='round';
+  for(const pass of[1,0])for(const[d,fill,J,head]of HORSE){
+    g.save();if(J){const k=at(J[6]);g.translate(J[0],J[1]);g.rotate((J[2]+(J[3]-J[2])*k)*TURN/360);g.scale(1,J[4]+(J[5]-J[4])*k);g.translate(-J[0],-J[1])}
+    if(head){const k=at(.05);g.translate(.3*k,.25-.5*k)}
+    if(pass){g.strokeStyle='rgba(120,180,255,.3)';g.lineWidth=1.5;g.stroke(d)}else{g.fillStyle=fill;g.fill(d)}g.restore()}
+  g.restore();
+}
 function globe(p,a){
   if(calm)p=7200;if(a<=0)return;
   const R=size*.51,show=ease((p-900)/1300),lon=2.45-.8*Math.cos(p/3600),tip=.42,cl=Math.cos(lon),sl=Math.sin(lon),ct=Math.cos(tip),st=Math.sin(tip);
@@ -863,9 +872,9 @@ function globe(p,a){
   const d=calm?1:ease((p-2700)/500);if(d>0){g.globalAlpha=a*d;g.setTransform(...(m=>[m.a,0,0,m.d*.42,0,m.d*cy*.58])(g.getTransform()));f=g.createRadialGradient(cx,cy,0,cx,cy,R*1.15);f.addColorStop(0,'rgba(6,14,34,.62)');f.addColorStop(.6,'rgba(6,14,34,.42)');f.addColorStop(1,'rgba(6,14,34,0)');disc(R*1.15,f)}
   g.restore();
   // the unicorn rises on the beam above that place and stays over it while the globe turns
-  const u=calm?1:clamp((p-2550)/650);if(u>0&&h[2]>0){const s=1-(1-u)**3,w=R*.72*(.55+.45*s),q=w*horse.height/horse.width,y=uy-q*.36+(1-s)*(h[1]-uy);
-    g.save();g.globalAlpha=a*s*.62;g.translate(h[0],y);g.scale(1,.62);f=g.createRadialGradient(0,0,0,0,0,w*.62);f.addColorStop(0,'rgba(5,14,36,1)');f.addColorStop(.55,'rgba(5,14,36,.72)');f.addColorStop(1,'rgba(5,14,36,0)');g.fillStyle=f;g.beginPath();g.arc(0,0,w*.62,0,TURN);g.fill();g.restore();
-    g.globalAlpha=a*s;g.imageSmoothingQuality='high';g.drawImage(horse,h[0]-w/2,y-q/2,w,q);
+  const u=calm?1:clamp((p-2550)/650);if(u>0&&h[2]>0){const s=1-(1-u)**3,w=R*.44*(.55+.45*s),q=w*.67,y=uy-q*.36+(1-s)*(h[1]-uy);
+    g.save();g.globalAlpha=a*s*.88;g.translate(h[0],y);g.scale(1,.62);f=g.createRadialGradient(0,0,0,0,0,w*.72);f.addColorStop(0,'rgba(5,14,36,1)');f.addColorStop(.55,'rgba(5,14,36,.72)');f.addColorStop(1,'rgba(5,14,36,0)');g.fillStyle=f;g.beginPath();g.arc(0,0,w*.72,0,TURN);g.fill();g.restore();
+    g.globalAlpha=a*s;unicorn(h[0],y,w,p);
     if(u<1){g.globalCompositeOperation='lighter';glow(COOL,h[0],y,w*.6,(1-u)*.9);g.globalCompositeOperation='source-over'}g.globalAlpha=1}
   // the finished dataset breaks up into its data
   if(!calm&&p<700){const m=1+.12*ease(p/700),w=W*m,h=(size+44)*m;g.globalAlpha=1-ease(p/650);g.drawImage(snap,cx-w/2,cy-h/2,w,h);g.globalAlpha=1}
