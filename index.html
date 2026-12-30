@@ -83,10 +83,12 @@ header{position:relative;text-align:center;padding-top:16px;overflow:hidden}
 .ask:active{background:#2c5296}
 .ask:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .ask svg{width:20px;height:20px;fill:none;stroke:#9fc3ff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.hint{min-height:40px;margin:-6px 0 0;padding:0 18px;border:1px solid transparent;border-radius:99px;background:none;color:var(--soft);font:600 16px/1.2 ID,Inter,system-ui,sans-serif;transition:color .3s,background .3s,border-color .3s}
+.hint{min-height:40px;margin:-6px 0 0;padding:0 18px;border:1px solid transparent;border-radius:99px;background:none;color:var(--soft);font:600 16px/1.2 ID,Inter,system-ui,sans-serif;transition:color .25s,background .25s,border-color .25s,box-shadow .25s,scale .16s;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
 /* Scan Again waits until Research Ready! has landed */
 @keyframes later{from{visibility:hidden;opacity:0;transform:translateY(10px)}to{visibility:visible;opacity:1;transform:none}}
 .hint.found{animation:later .5s 3.9s cubic-bezier(.2,.9,.3,1) both;pointer-events:auto;cursor:pointer;color:#fff;background:rgba(130,165,230,.2);border-color:var(--mint)}
+@media(hover:hover){.hint.found:hover{background:var(--cobalt);border-color:#8fb4ff;box-shadow:0 0 0 4px rgba(47,107,255,.35),0 10px 26px rgba(47,107,255,.5)}}
+.hint.found:active,.hint.found.down,.hint.found.hit{transition-duration:.1s;background:var(--cobalt);border-color:#8fb4ff;box-shadow:0 0 0 4px rgba(47,107,255,.35),0 0 24px rgba(47,107,255,.6);scale:.95}
 h1{margin:4px 16px 12px;font-weight:600;font-size:31px;line-height:1.1;letter-spacing:-.008em;text-wrap:balance}
 h1 span{display:inline-block;animation:rise .8s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(.5s + var(--n)*.09s)}
 @keyframes rise{from{opacity:0;transform:translateY(34px)}}
@@ -201,7 +203,7 @@ svg.i{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-widt
 .cols{display:grid;grid-template-columns:auto auto;justify-content:start;gap:32px}
 .bit{position:fixed;z-index:9;width:8px;height:8px;border-radius:50%;pointer-events:none}
 .ready.scale{font-size:clamp(33px,10.4vw,44px);white-space:nowrap;text-shadow:0 1px 14px rgba(6,14,34,.75)}
-.scale b{display:block;font-weight:700;opacity:.8}
+.scale b{display:block;font-weight:700;opacity:.95}
 .ready.scale.on{transition-delay:2.9s}
 @media(max-height:720px){.yo{font-size:45px}.ready{font-size:min(42px,12.6vw)}.ready.scale{font-size:36px}}
 @media(max-width:374px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:27px}.notice{padding-left:8px;padding-right:44px}.notice svg{right:12px}.notice small{right:11px}.notice b{font-size:15px}}
@@ -409,7 +411,8 @@ if(!calm){
   tick(performance.now());
 }
 // Ripple where a row is pressed
-for(const el of document.querySelectorAll('.row'))el.addEventListener('pointerdown',e=>{
+document.addEventListener('touchstart',()=>{},{passive:true}); // iPhones show the pressed look of buttons only with this
+for(const el of document.querySelectorAll('.row,.hint'))el.addEventListener('pointerdown',e=>{
   if(calm||!el.animate)return;const r=el.getBoundingClientRect(),s=document.createElement('i');s.className='rip';
   s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';el.append(s);
   s.animate([{transform:'scale(1)',opacity:1},{transform:`scale(${r.width/8})`,opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>s.remove();
@@ -588,7 +591,7 @@ function turned(b,w,tip,step,put){
 }
 let B=null,D=null,yaw=0,tilt=TILT,grow=0,live=F2,born=0,act=0,rest=0,push=0,grab=null,held=false,hx,hy,x,y,vx,vy,rs,late,vis,tone,rad,guess=0,misses=0,stale=false,L3=[0,0,0,1],box=[0,0,0,0],tiles=[];
 let W=0,H=0,top=0,size=0,cx=0,cy=0,clock=0,last=0,from=0,ph=0,seen=true,raf=0,tap=null,mine=false,ping=null,turn,dist;
-const RAD=66,SAY=['Scanning The Brain','Uploading To AISCAN','Removing Patient Info','Building The 3D Brain','','Building Your AI Reports','Scan Again'],LONG=[4000,3200,3300,1e12,3400,3200,1e12];
+const RAD=66,SAY=['Scanning The Brain','Uploading To AISCAN','Removing Patient Info','Building The 3D Brain','','Building Your AI Reports','Scan Again!'],LONG=[4000,3200,3300,1e12,3400,3200,1e12];
 const TAGS=[['Name','Sample Patient'],['Patient ID','000-0000'],['Birth Date','1960-01-01'],['Hospital','Sample Center']];
 const say=t=>{if(hint.textContent!==t)hint.textContent=t};
 function phase(k){
@@ -1025,7 +1028,12 @@ both('click',e=>{
 const begin=()=>{if(calm){phase(6);still()}else phase(0)};
 $('tap').addEventListener('click',begin);
 $('ask').addEventListener('click',()=>{if(ph===3){navigator.vibrate?.(40);found(null,'JLK Found: ')}});
-hint.addEventListener('click',()=>{fresh(-1);if(calm)still()});
+for(const[n,on]of[['pointerdown',1],['pointerup',0],['pointercancel',0],['pointerleave',0]])hint.addEventListener(n,()=>hint.classList.toggle('down',!!on&&!hint.disabled));
+// the button shows its pressed colour for a moment before the scan returns to the start
+hint.addEventListener('click',()=>{
+  if(calm){fresh(-1);return still()}
+  if(hint.classList.contains('hit'))return;hint.classList.add('hit');setTimeout(()=>{hint.classList.remove('hit','down');fresh(-1)},300);
+});
 if(!calm){
   const eye=new IntersectionObserver(e=>{seen=e[0].isIntersecting;go()});eye.observe(cv);
   document.addEventListener('visibilitychange',go);
